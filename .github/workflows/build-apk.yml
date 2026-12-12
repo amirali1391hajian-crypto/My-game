@@ -6,23 +6,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+          
       - name: Build
         run: |
+          mkdir www
+          find . -maxdepth 1 -mindepth 1 ! -name '.git' ! -name '.github' ! -name 'www' -exec cp -r {} www/ \;
+          
           npm init -y
           npm i @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "MyGame" "com.example.mygame" --web-dir="."
+          npx cap init "MyGame" "com.example.mygame" --web-dir="www"
           npx cap add android
           npx cap sync
+          
           cd android
           chmod +x ./gradlew
           ./gradlew assembleDebug
+          
       - uses: actions/upload-artifact@v4
         with:
           name: apk-file
